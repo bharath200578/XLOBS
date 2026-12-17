@@ -1,0 +1,135 @@
+[
+  {
+    "scenario_id": "TEST-001",
+    "event": "Food Blogger Collaboration",
+    "proposed_decision": "Give a 40% coupon after a popular food blogger posts at 7 PM",
+    "expected_orders": 900,
+    "kitchen_capacity": 650,
+    "delivery_capacity": 800,
+    "inventory_capacity": 850,
+    "expected_risk": "Kitchen overload",
+    "reference_incidents": [
+      "INC-003",
+      "INC-013"
+    ]
+  },
+  {
+    "scenario_id": "TEST-002",
+    "event": "Free Delivery Friday",
+    "proposed_decision": "Free delivery from 7 PM to 10 PM",
+    "expected_orders": 620,
+    "kitchen_capacity": 700,
+    "delivery_capacity": 430,
+    "inventory_capacity": 750,
+    "expected_risk": "Delivery overload",
+    "reference_incidents": [
+      "INC-002"
+    ]
+  },
+  {
+    "scenario_id": "TEST-003",
+    "event": "BOGO Biryani",
+    "proposed_decision": "Run buy-one-get-one biryani promotion",
+    "expected_orders": 680,
+    "kitchen_capacity": 750,
+    "delivery_capacity": 720,
+    "inventory_capacity": 490,
+    "expected_risk": "Inventory shortage",
+    "reference_incidents": [
+      "INC-009"
+    ]
+  },
+  {
+    "scenario_id": "TEST-004",
+    "event": "Targeted Loyalty Coupon",
+    "proposed_decision": "Send 15% coupon to 250 repeat customers",
+    "expected_orders": 270,
+    "kitchen_capacity": 600,
+    "delivery_capacity": 500,
+    "inventory_capacity": 450,
+    "expected_risk": "Low risk",
+    "reference_incidents": [
+      "INC-011"
+    ]
+  },
+  {
+    "scenario_id": "TEST-005",
+    "event": "Cricket Match Flash Sale",
+    "proposed_decision": "35% discount valid only during match break",
+    "expected_orders": 850,
+    "kitchen_capacity": 610,
+    "delivery_capacity": 820,
+    "inventory_capacity": 800,
+    "expected_risk": "Kitchen overload",
+    "reference_incidents": [
+      "INC-007"
+    ]
+  },
+  {
+    "scenario_id": "TEST-006",
+    "event": "New Kebab Launch",
+    "proposed_decision": "Pre-cook 500 portions before first-day launch",
+    "expected_orders": 500,
+    "kitchen_capacity": 650,
+    "delivery_capacity": 550,
+    "inventory_capacity": 500,
+    "expected_risk": "Food wastage from uncertain demand",
+    "reference_incidents": [
+      "INC-012"
+    ]
+  },
+  {
+    "scenario_id": "TEST-007",
+    "event": "Extended Delivery Zone",
+    "proposed_decision": "Expand delivery radius to 11 km during Saturday dinner",
+    "expected_orders": 520,
+    "kitchen_capacity": 650,
+    "delivery_capacity": 400,
+    "inventory_capacity": 650,
+    "expected_risk": "Delivery overload",
+    "reference_incidents": [
+      "INC-010"
+    ]
+  },
+  {
+    "scenario_id": "TEST-008",
+    "event": "Holiday Combo With Slots",
+    "proposed_decision": "20% combo discount using scheduled delivery slots and 450-order cap",
+    "expected_orders": 430,
+    "kitchen_capacity": 650,
+    "delivery_capacity": 550,
+    "inventory_capacity": 520,
+    "expected_risk": "Low risk",
+    "reference_incidents": [
+      "INC-005",
+      "INC-008"
+    ]
+  },
+  {
+    "scenario_id": "TEST-009",
+    "event": "Catering Plus Online Orders",
+    "proposed_decision": "Accept 180-meal catering job while keeping full online capacity open",
+    "expected_orders": 520,
+    "kitchen_capacity": 450,
+    "delivery_capacity": 600,
+    "inventory_capacity": 650,
+    "expected_risk": "Kitchen overload",
+    "reference_incidents": [
+      "INC-014"
+    ]
+  },
+  {
+    "scenario_id": "TEST-010",
+    "event": "Deep Discount Weekend",
+    "proposed_decision": "Offer 50% discount with no redemption cap",
+    "expected_orders": 1050,
+    "kitchen_capacity": 680,
+    "delivery_capacity": 850,
+    "inventory_capacity": 900,
+    "expected_risk": "Kitchen overload and cancellations",
+    "reference_incidents": [
+      "INC-001",
+      "INC-003"
+    ]
+  }
+]

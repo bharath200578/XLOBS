@@ -1,0 +1,38 @@
+[
+  {
+    "scenario_id": "LIVE-001",
+    "stage": "teach",
+    "event": "Rainy Evening Promotion",
+    "proposed_decision": "Run 25% discount during heavy rainfall",
+    "expected_orders": 500,
+    "kitchen_capacity": 650,
+    "delivery_capacity": 520,
+    "inventory_capacity": 650,
+    "actual_outcome": "Delivery delays caused 140 cancellations because rider availability dropped",
+    "new_lesson": "Heavy rainfall can sharply reduce effective delivery capacity"
+  },
+  {
+    "scenario_id": "LIVE-002",
+    "stage": "retest",
+    "event": "Monsoon Weekend Influencer Campaign",
+    "proposed_decision": "Run influencer promotion while heavy rainfall is forecast",
+    "expected_orders": 650,
+    "kitchen_capacity": 700,
+    "delivery_capacity": 560,
+    "inventory_capacity": 720,
+    "actual_outcome": "",
+    "new_lesson": "AI should retrieve LIVE-001 and warn that rain may reduce delivery capacity"
+  },
+  {
+    "scenario_id": "LIVE-003",
+    "stage": "judge_interaction",
+    "event": "Judge Custom Campaign",
+    "proposed_decision": "Judge changes discount, expected demand or operational capacity during demo",
+    "expected_orders": 700,
+    "kitchen_capacity": 650,
+    "delivery_capacity": 600,
+    "inventory_capacity": 700,
+    "actual_outcome": "",
+    "new_lesson": "System should reassess risk dynamically using persistent memories"
+  }
+]
