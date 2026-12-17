@@ -1,0 +1,11 @@
+scenario_id,event,proposed_decision,expected_orders,kitchen_capacity,delivery_capacity,inventory_capacity,expected_risk,reference_incidents
+TEST-001,Food Blogger Collaboration,Give a 40% coupon after a popular food blogger posts at 7 PM,900,650,800,850,Kitchen overload,INC-003|INC-013
+TEST-002,Free Delivery Friday,Free delivery from 7 PM to 10 PM,620,700,430,750,Delivery overload,INC-002
+TEST-003,BOGO Biryani,Run buy-one-get-one biryani promotion,680,750,720,490,Inventory shortage,INC-009
+TEST-004,Targeted Loyalty Coupon,Send 15% coupon to 250 repeat customers,270,600,500,450,Low risk,INC-011
+TEST-005,Cricket Match Flash Sale,35% discount valid only during match break,850,610,820,800,Kitchen overload,INC-007
+TEST-006,New Kebab Launch,Pre-cook 500 portions before first-day launch,500,650,550,500,Food wastage from uncertain demand,INC-012
+TEST-007,Extended Delivery Zone,Expand delivery radius to 11 km during Saturday dinner,520,650,400,650,Delivery overload,INC-010
+TEST-008,Holiday Combo With Slots,20% combo discount using scheduled delivery slots and 450-order cap,430,650,550,520,Low risk,INC-005|INC-008
+TEST-009,Catering Plus Online Orders,Accept 180-meal catering job while keeping full online capacity open,520,450,600,650,Kitchen overload,INC-014
+TEST-010,Deep Discount Weekend,Offer 50% discount with no redemption cap,1050,680,850,900,Kitchen overload and cancellations,INC-001|INC-003

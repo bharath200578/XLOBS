@@ -1,0 +1,4 @@
+scenario_id,stage,event,proposed_decision,expected_orders,kitchen_capacity,delivery_capacity,inventory_capacity,actual_outcome,new_lesson
+LIVE-001,teach,Rainy Evening Promotion,Run 25% discount during heavy rainfall,500,650,520,650,Delivery delays caused 140 cancellations because rider availability dropped,Heavy rainfall can sharply reduce effective delivery capacity
+LIVE-002,retest,Monsoon Weekend Influencer Campaign,Run influencer promotion while heavy rainfall is forecast,650,700,560,720,,AI should retrieve LIVE-001 and warn that rain may reduce delivery capacity
+LIVE-003,judge_interaction,Judge Custom Campaign,"Judge changes discount, expected demand or operational capacity during demo",700,650,600,700,,System should reassess risk dynamically using persistent memories
