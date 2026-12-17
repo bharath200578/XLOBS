@@ -1,3 +1,5 @@
+import json
+import decision_service as service
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,7 +19,8 @@ app = FastAPI(title="RETRACE AI", version="2.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_methods=["GET", "POST"], allow_headers=["Content-Type"]
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 
@@ -30,13 +33,34 @@ def home():
 def health():
     with db.connection() as conn:
         conn.execute("SELECT id FROM decisions LIMIT 1")
-    return {"backend": "healthy", "database": "SQLite", "ai": "not_connected"}
+    return {
+        "backend": "healthy",
+        "database": "SQLite",
+        "groq_configured": service.configured("GROQ"),
+        "hindsight_configured": service.configured("HINDSIGHT"),
+    }
 
 
 @app.post("/memory")
 def create_memory(memory: MemoryCreate):
-    # Member 1 can retain the record in Hindsight after saving it locally.
-    return {"memory_id": db.add_memory(memory), "storage": "SQLite"}
+    mid = db.add_memory(memory)
+    return {"memory_id": mid, "storage": "SQLite", "hindsight_status": sync_record(mid)}
+
+
+def sync_record(mid):
+    import hashlib
+
+    with db.connection() as conn:
+        row = conn.execute("SELECT * FROM memories WHERE id=?", (mid,)).fetchone()
+    if not row:
+        raise HTTPException(404, "Memory not found")
+    text = f"{row['title']} ({row['category']}) — {row['description']}"
+    return service.store(text, "retrace-" + hashlib.sha256(text.encode()).hexdigest())
+
+
+@app.post("/memory/{mid}/sync")
+def retry_memory(mid: int):
+    return {"hindsight_status": sync_record(mid)}
 
 
 @app.get("/memory")
@@ -48,13 +72,9 @@ def evaluate(data, parent_id=None):
     values = data.model_dump(exclude={"title", "description", "use_memory"})
     analysis = analyze_capacity(**values)
     plans = generate_rescue_plans(**values)
-    # Member 1: recall only if requested. Pass verified calculations to Groq.
-    return {
-        "decision_id": db.add_decision(data, analysis, parent_id),
-        "analysis": analysis, "rescue_plans": plans,
-        "memory_requested": data.use_memory, "memory_enabled": False,
-        "historical_context": []
-    }
+    extra = service.insights(data, analysis, plans)
+    decision_id = db.add_decision(data, {**analysis, **extra}, parent_id)
+    return dict(decision_id=decision_id, analysis=analysis, rescue_plans=plans, **extra)
 
 
 @app.post("/analyze")
@@ -82,13 +102,52 @@ def reconsider(request: ReconsiderRequest):
 
 @app.post("/outcome")
 def outcome(data: OutcomeCreate):
-    require_decision(data.decision_id)
+    inputs, analysis = require_decision(data.decision_id)
     pending = data.actual_orders - data.completed_orders - data.cancelled_orders
     if pending < 0:
         raise HTTPException(400, "Completed plus cancelled exceeds actual orders")
-    # Member 1: retain the lesson together with the decision and outcome.
-    return {"outcome_id": db.add_outcome(data), "pending_orders": pending,
-            "lesson_for_hindsight": data.lesson, "storage": "SQLite"}
+
+    text = json.dumps(
+        {
+            "proposal": inputs,
+            "capacity_risk": analysis["risk_level"],
+            "confirmed_outcome": data.model_dump(mode="json"),
+        },
+        ensure_ascii=False,
+    )
+    memory = MemoryCreate(
+        title=f"Outcome for decision {data.decision_id}",
+        category="outcome",
+        description=text,
+    )
+    with db.connection() as conn:
+        oid = conn.execute(
+            "INSERT INTO outcomes(decision_id,details) VALUES (?,?)",
+            (data.decision_id, data.model_dump_json()),
+        ).lastrowid
+        mid = conn.execute(
+            "INSERT INTO memories(title,description,category) VALUES (?,?,?)",
+            (memory.title, memory.description, memory.category),
+        ).lastrowid
+    return dict(
+        outcome_id=oid,
+        pending_orders=pending,
+        memory_id=mid,
+        lesson_for_hindsight=data.lesson,
+        storage="SQLite",
+        hindsight_status=sync_record(mid),
+    )
+
+
+@app.get("/outcomes")
+def outcomes():
+    with db.connection() as conn:
+        return {
+            "outcomes": [
+                dict(id=r["id"], created_at=r["created_at"], **json.loads(r["details"]))
+                for r in conn.execute("SELECT * FROM outcomes ORDER BY id DESC")
+            ]
+        }
 
 
 @app.get("/decisions")

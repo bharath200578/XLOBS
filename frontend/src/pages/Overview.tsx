@@ -1,4 +1,3 @@
-
 import {
   Activity,
   ArrowDownRight,
@@ -15,7 +14,6 @@ import {
 } from "lucide-react";
 import type { Tab } from "../components/Sidebar";
 import EmptyState from "../components/EmptyState";
-import DemoBadge from "../components/DemoBadge";
 import type { DecisionActivity, Memory } from "../types";
 
 type OverviewProps = {
@@ -48,8 +46,8 @@ function Overview({
           </h2>
 
           <p className="page-description">
-            Remember past experiences. Predict potential risks.
-            Make better decisions.
+            Remember past experiences. Predict potential risks. Make better
+            decisions.
           </p>
         </div>
 
@@ -100,11 +98,8 @@ function Overview({
       <div className="section-heading">
         <div>
           <h3>Business at a glance</h3>
-          <p>
-            An overview of your decision intelligence workspace.
-          </p>
+          <p>An overview of your decision intelligence workspace.</p>
         </div>
-        <DemoBadge />
       </div>
 
       <div className="stats-grid">
@@ -150,7 +145,7 @@ function Overview({
           </div>
 
           <strong className="stat-value">{outcomesCount}</strong>
-          <p>Lessons captured this session</p>
+          <p>Lessons recorded</p>
         </div>
 
         <div className="stat-card">
@@ -161,15 +156,9 @@ function Overview({
             </div>
           </div>
 
-          <strong className="stat-value">
-            {memoryEnabled ? "ON" : "OFF"}
-          </strong>
+          <strong className="stat-value">{memoryEnabled ? "ON" : "OFF"}</strong>
 
-          <p>
-            {memoryEnabled
-              ? "Learning enabled"
-              : "Learning paused"}
-          </p>
+          <p>{memoryEnabled ? "Recall requested" : "Recall off"}</p>
         </div>
 
         <div className="stat-card">
@@ -181,7 +170,11 @@ function Overview({
           </div>
 
           <strong className="stat-value">{currentRisk ?? "—"}</strong>
-          <p>{currentRisk ? "Latest demo risk estimate" : "Analyze a decision to see risk"}</p>
+          <p>
+            {currentRisk
+              ? "Latest capacity risk"
+              : "Analyze a decision to see risk"}
+          </p>
         </div>
       </div>
 
@@ -207,24 +200,23 @@ function Overview({
               title="No business memories yet"
               description="Add an incident and lesson to start building your business history."
             />
-          ) : memories.slice(0, 3).map((memory) => (
-            <div
-              className="memory-row"
-              key={memory.id}
-            >
-              <div className="memory-bullet">
-                <ClipboardList size={17} />
-              </div>
+          ) : (
+            memories.slice(0, 3).map((memory) => (
+              <div className="memory-row" key={memory.id}>
+                <div className="memory-bullet">
+                  <ClipboardList size={17} />
+                </div>
 
-              <div className="memory-info">
-                <strong>{memory.title}</strong>
-                <p>{memory.lesson}</p>
-                <small>
-                  {memory.category} · {memory.date}
-                </small>
+                <div className="memory-info">
+                  <strong>{memory.title}</strong>
+                  <p>{memory.lesson}</p>
+                  <small>
+                    {memory.category} · {memory.date}
+                  </small>
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
 
         <div className="panel quick-panel">
@@ -248,8 +240,8 @@ function Overview({
           </div>
 
           <p className="quick-description">
-            Planning a new promotion, expanding capacity, or changing
-            your menu? Check what could go wrong before you commit.
+            Planning a new promotion, expanding capacity, or changing your menu?
+            Check what could go wrong before you commit.
           </p>
 
           <button
@@ -265,7 +257,7 @@ function Overview({
         <div className="panel-heading">
           <div>
             <h3>Recent decision activity</h3>
-            <p>Analysis and reconsideration actions in this demo session.</p>
+            <p>Analysis and reconsideration actions in your history.</p>
           </div>
           <button
             className="text-button"
@@ -288,7 +280,9 @@ function Overview({
                 </span>
                 <div>
                   <strong>{item.decision}</strong>
-                  <small>{item.action} · {item.date}</small>
+                  <small>
+                    {item.action} · {item.date}
+                  </small>
                 </div>
               </div>
             ))}

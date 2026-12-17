@@ -1,3 +1,5 @@
+import os
+os.environ["RETRACE_OFFLINE"]="1"
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from fastapi.testclient import TestClient
