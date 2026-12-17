@@ -103,8 +103,8 @@ function Sidebar({
               <strong>AI Memory</strong>
               <p>
                 {memoryEnabled
-                  ? "Learning is enabled"
-                  : "Learning is paused"}
+                  ? "Recall requested"
+                  : "Recall off"}
               </p>
             </div>
 

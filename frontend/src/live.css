@@ -1,0 +1,78 @@
+.live {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  color: #292c46;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.live article,
+.live form,
+.live details,
+.notice {
+  background: white;
+  border: 1px solid #e0e3ed;
+  border-radius: 14px;
+  padding: 20px;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+.live label {
+  display: block;
+  font-weight: 600;
+  text-transform: capitalize;
+  margin: 10px 0;
+}
+.live input:not([type="checkbox"]),
+.live textarea,
+.live select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 5px;
+  border: 1px solid #cdd1df;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: white;
+}
+.live textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+.live .fields,
+.live .figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 12px;
+}
+.live .figures div,
+.notice {
+  background: #efedff;
+  color: #453c9b;
+  padding: 15px;
+  border-radius: 10px;
+}
+.live b {
+  display: block;
+  font-size: 22px;
+}
+.live summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.live button:not(.primary-button) {
+  background: #efedff;
+  color: #40369a;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 8px;
+}
+.live button:disabled {
+  opacity: 0.55;
+}
+.live p {
+  margin: 10px 0;
+}

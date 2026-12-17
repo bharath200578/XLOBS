@@ -1,210 +1,139 @@
-import { lazy, Suspense, useState } from "react";
+import { useEffect, useState } from "react";
 import Sidebar, { type Tab } from "./components/Sidebar";
 import Topbar from "./components/Topbar";
+import Overview from "./pages/Overview";
+import DecisionPremortem from "./pages/DecisionPremortem";
 import BusinessMemory from "./pages/BusinessMemory";
 import OutcomeLearning from "./pages/OutcomeLearning";
-import Overview from "./pages/Overview";
-import type {
-  BusinessOutcome,
-  DecisionActivity,
-  Memory,
-} from "./types";
+import { api, type MemoryRow, type Outcome, type Row, type Run } from "./api";
+import type { DecisionActivity } from "./types";
 import "./App.css";
+import "./live.css";
 
-const DecisionPremortem = lazy(() => import("./pages/DecisionPremortem"));
-
-const initialMemories: Memory[] = [
-  {
-    id: "seed-weekend-rush",
-    title: "Unexpected weekend rush",
-    category: "Staffing",
-    date: "12 Dec 2026",
-    lesson: "Increase weekend staff capacity during promotional campaigns.",
-  },
-  {
-    id: "seed-ingredient-shortage",
-    title: "Ingredient shortage",
-    category: "Inventory",
-    date: "08 Dec 2026",
-    lesson: "Maintain a 15% ingredient safety buffer for high-demand items.",
-  },
-  {
-    id: "seed-delivery-delays",
-    title: "Delivery delays",
-    category: "Operations",
-    date: "02 Dec 2026",
-    lesson: "Set a delivery capacity limit during peak hours.",
-  },
-];
-
-function formatDate(date = new Date()) {
-  return new Intl.DateTimeFormat("en", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+async function load() {
+  const [m, d, o] = await Promise.all([
+    api<{ memories: MemoryRow[] }>("/memory"),
+    api<{ decisions: Row[] }>("/decisions"),
+    api<{ outcomes: Outcome[] }>("/outcomes"),
+  ]);
+  return { memories: m.memories, rows: d.decisions, outcomes: o.outcomes };
 }
-
-function App() {
-  const [activeTab, setActiveTab] = useState<Tab>("overview");
-  const [memoryEnabled, setMemoryEnabled] = useState(true);
-  const [decision, setDecision] = useState("");
-  const [analyzed, setAnalyzed] = useState(false);
-  const [kitchenCapacity, setKitchenCapacity] = useState(90);
-  const [memories, setMemories] = useState<Memory[]>(initialMemories);
-  const [decisions, setDecisions] = useState<DecisionActivity[]>([]);
-  const [outcomes, setOutcomes] = useState<BusinessOutcome[]>([]);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const currentRisk: DecisionActivity["risk"] =
-    kitchenCapacity < 70
-      ? "High"
-      : kitchenCapacity < 100
-        ? "Medium"
-        : "Low";
-
-  const changeTab = (tab: Tab) => {
-    setActiveTab(tab);
-    setMobileMenuOpen(false);
-  };
-
-  const saveMemory = (
-    draft: Pick<Memory, "title" | "category" | "lesson">,
-    id?: string,
-  ) => {
-    if (id) {
-      setMemories((previous) =>
-        previous.map((memory) =>
-          memory.id === id ? { ...memory, ...draft } : memory,
-        ),
-      );
-      return;
+export default function App() {
+  const [tab, select] = useState<Tab>("overview");
+  const [open, menu] = useState(false);
+  const [enabled, toggle] = useState(true);
+  const [data, set] = useState<Awaited<ReturnType<typeof load>>>({
+    memories: [],
+    rows: [],
+    outcomes: [],
+  });
+  const [busy, wait] = useState(true);
+  const [notice, say] = useState("");
+  useEffect(() => {
+    let current = true;
+    load()
+      .then((x) => {
+        if (current) set(x);
+      })
+      .catch(() => {
+        if (current)
+          say("Cannot load records. Check FastAPI on port 8000 and refresh.");
+      })
+      .finally(() => {
+        if (current) wait(false);
+      });
+    return () => {
+      current = false;
+    };
+  }, []);
+  const run: Run = async (task) => {
+    wait(true);
+    say("");
+    try {
+      const message = await task();
+      try {
+        set(await load());
+        say(message);
+      } catch {
+        say(message + " • Refresh to reload history.");
+      }
+    } catch (e) {
+      say(e instanceof Error ? e.message : "Check API connection");
+    } finally {
+      wait(false);
     }
-
-    setMemories((previous) => [
-      {
-        ...draft,
-        id: `memory-${crypto.randomUUID()}`,
-        date: formatDate(),
-      },
-      ...previous,
-    ]);
   };
-
-  const analyzeDecision = (action: DecisionActivity["action"]) => {
-    setAnalyzed(true);
-    setDecisions((previous) => [
-      {
-        id: `decision-${crypto.randomUUID()}`,
-        decision: decision.trim(),
-        date: formatDate(),
-        risk: currentRisk,
-        action,
-      },
-      ...previous,
-    ]);
-  };
-
-  const saveOutcome = (
-    outcome: Pick<BusinessOutcome, "decision" | "result" | "lesson">,
-  ) => {
-    setOutcomes((previous) => [
-      {
-        ...outcome,
-        id: `outcome-${crypto.randomUUID()}`,
-        date: formatDate(),
-      },
-      ...previous,
-    ]);
-  };
-
-  const latestDecision = decisions[0]?.decision ?? "";
-
+  function change(t: Tab) {
+    select(t);
+    menu(false);
+    say("");
+  }
+  const decisions: DecisionActivity[] = data.rows.map((d) => ({
+    id: String(d.id),
+    decision: d.title,
+    date: d.created_at,
+    action: d.parent_id ? "Reassessed" : "Analyzed",
+    risk: ({ LOW: "Low", MEDIUM: "Medium", HIGH: "High" } as const)[
+      d.risk_level
+    ],
+  }));
   return (
     <div className="app-shell">
       <Sidebar
-        activeTab={activeTab}
-        memoryEnabled={memoryEnabled}
-        mobileMenuOpen={mobileMenuOpen}
-        onChangeTab={changeTab}
-        onClose={() => setMobileMenuOpen(false)}
+        activeTab={tab}
+        memoryEnabled={enabled}
+        mobileMenuOpen={open}
+        onChangeTab={change}
+        onClose={() => menu(false)}
       />
-
       <main className="main-area">
-        <Topbar
-          activeTab={activeTab}
-          onOpenMenu={() => setMobileMenuOpen(true)}
-        />
-
+        <Topbar activeTab={tab} onOpenMenu={() => menu(true)} />
         <div className="page-content">
-          {activeTab === "overview" && (
+          {(busy || notice) && (
+            <p role="status" className="notice">
+              {busy ? "Working…" : notice}
+            </p>
+          )}
+          {tab === "overview" && (
             <Overview
-              memories={memories}
               decisions={decisions}
-              outcomesCount={outcomes.length}
-              memoryEnabled={memoryEnabled}
+              memoryEnabled={enabled}
+              onChangeTab={change}
               currentRisk={decisions[0]?.risk ?? null}
-              onChangeTab={changeTab}
+              outcomesCount={data.outcomes.length}
+              memories={data.memories.map((m) => ({
+                ...m,
+                id: String(m.id),
+                lesson: m.description.slice(0, 105),
+                date: m.created_at,
+              }))}
             />
           )}
-
-          {activeTab === "memory" && (
-            <BusinessMemory
-              memories={memories}
-              memoryEnabled={memoryEnabled}
-              onToggleMemory={() => setMemoryEnabled((enabled) => !enabled)}
-              onSaveMemory={saveMemory}
-              onDeleteMemory={(id) =>
-                setMemories((previous) =>
-                  previous.filter((memory) => memory.id !== id),
-                )
-              }
-            />
-          )}
-
-          {activeTab === "premortem" && (
-            <Suspense
-              fallback={
-                <div className="page-loading" role="status">
-                  Loading decision analysis...
-                </div>
-              }
-            >
+          <fieldset className="live" disabled={busy}>
+            {tab === "memory" && (
+              <BusinessMemory rows={data.memories} run={run} />
+            )}
+            {tab === "premortem" && (
               <DecisionPremortem
-                decision={decision}
-                analyzed={analyzed}
-                memoryEnabled={memoryEnabled}
-                kitchenCapacity={kitchenCapacity}
-                currentRisk={currentRisk}
-                memories={memories}
-                onDecisionChange={(value) => {
-                  setDecision(value);
-                  setAnalyzed(false);
-                }}
-                onMemoryToggle={() => setMemoryEnabled((enabled) => !enabled)}
-                onCapacityChange={setKitchenCapacity}
-                onAnalyze={analyzeDecision}
+                enabled={enabled}
+                toggle={toggle}
+                run={run}
+                rows={data.rows}
               />
-            </Suspense>
-          )}
-
-          {activeTab === "outcome" && (
-            <OutcomeLearning
-              decisions={decisions}
-              outcomes={outcomes}
-              currentDecision={latestDecision}
-              onSaveOutcome={saveOutcome}
-            />
-          )}
-
+            )}
+            {tab === "outcome" && (
+              <OutcomeLearning
+                rows={data.rows}
+                outcomes={data.outcomes}
+                run={run}
+              />
+            )}
+          </fieldset>
           <footer className="footer">
-            <span>RETRACE AI · Business Decision Intelligence</span>
-            <span>Remember · Predict · Reconsider · Learn</span>
+            RETRACE AI · DeccanBites · Decision intelligence
           </footer>
         </div>
       </main>
     </div>
   );
 }
-
-export default App;
